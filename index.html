@@ -27,6 +27,9 @@ header .col{display:flex;align-items:center;justify-content:space-between;gap:12
 #me{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:24px;padding:0 14px 0 5px;min-height:44px;flex:none;max-width:56%}
 #me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #msg{padding-block:18px;font-weight:600}
+#msg.busy{position:fixed;inset:0;z-index:1;display:grid;place-content:center;justify-items:center;gap:14px;color:var(--soft);font-weight:500;pointer-events:none}
+#msg.busy::before{content:"";width:40px;height:40px;border:4px solid var(--line);border-top-color:var(--act);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#msg.busy::before{animation-duration:2.4s}}
 #gate,#join{min-height:calc(100dvh - 61px - env(safe-area-inset-top));padding-block:20px calc(20px + env(safe-area-inset-bottom))}
 #gate:not([hidden]){display:flex;flex-direction:column}
 #join:not([hidden]){display:grid;align-content:center}#join form{width:100%;max-width:360px;margin:auto;padding-bottom:8vh;text-align:center}#join input{text-align:center}
@@ -93,8 +96,8 @@ input,select{width:100%;min-height:50px;font-size:17px;padding:8px 12px;border:1
 #toast button{background:none;text-decoration:underline;padding-inline-end:0}
 </style></head><body>
 <header><div class="col"><h1>Family Debt Tracker</h1><button id="me" hidden aria-label="Switch profile"></button></div></header>
-<div class="col" id="msg" role="status">Loading…</div>
-<main class="col" id="join" hidden><form id="fj" autocomplete="off"><h2>Private page</h2><label>Family code<input id="code" type="password" autocomplete="off" autocapitalize="none" required></label><p class="err" role="alert"></p><button class="main">Continue</button></form></main>
+<div class="col busy" id="msg" role="status">Loading</div>
+<main class="col" id="join" hidden><form id="fj" autocomplete="off"><h2 style="text-wrap:balance">Please enter the family code</h2><label><input id="code" aria-label="Family code" type="password" autocomplete="off" autocapitalize="none" required></label><p class="err" role="alert"></p><button class="main">Continue</button></form></main>
 <main class="col" id="gate" hidden><h2 style="text-align:center;margin-bottom:16px">Who are you?</h2><div id="people"></div></main>
 <main class="col" id="app" hidden>
   <div id="list"></div>
@@ -165,7 +168,7 @@ const cents=v=>Math.round(Number(v)*100)||0;
 const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),mon=n=>MON[n%12]+' '+Math.floor(n/12),now=()=>{const d=new Date;return d.getFullYear()*12+d.getMonth()};
 const when=t=>{const d=new Date(t),n=new Date,y=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1),h=d.toLocaleTimeString('en-MY',{hour:'numeric',minute:'2-digit'});
   return (d.toDateString()===n.toDateString()?'today':d.toDateString()===y.toDateString()?'yesterday':d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear())+', '+h};
-const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+const say=(t,busy)=>{$('msg').textContent=t;$('msg').hidden=!t;$('msg').classList.toggle('busy',!!busy)};
 let F,fs,me=null,items=null,view=null,cur=null,picked=false,undoFn=null,tt=0;
 
 // line icons: [drawing, words that suggest it]
@@ -284,10 +287,10 @@ try{
   let joined=false,joining=false;
   try{const c=JSON.parse(localStorage.getItem('family'));if(c&&typeof c==='object'){joined=true;setNames(c.names||null)}}catch{}
   const gate=()=>{$('join').hidden=joined;$('gate').hidden=!joined;if(joined)people();say('')};
-  const join=async code=>{const b=$('fj').querySelector('.main');if(joining)return;joining=b.disabled=true;err('fj','');
+  const join=async code=>{const b=$('fj').querySelector('.main');if(joining)return;joining=b.disabled=true;err('fj','');$('join').hidden=true;say('Checking the code',true);
     try{await A.signInWithEmailAndPassword(auth,mail('family'),code);const d=await F.getDoc(F.doc(fs,'config','profiles'));setNames(d.exists()?d.data():null);joined=true}
     catch(e){err('fj',/invalid-credential|wrong-password|user-not-found|invalid-login/.test(e.code)?'That code is not right.':e.code==='auth/too-many-requests'?'Too many wrong tries. Wait a few minutes.':e.code==='permission-denied'?'The new Firebase rules are not published yet.':'Could not check the code. Check your internet.')}
-    await A.signOut(auth).catch(()=>{});joining=b.disabled=false;$('code').value='';gate()};
+    await A.signOut(auth).catch(()=>{});joining=b.disabled=false;$('code').value='';gate();if(!joined)$('code').focus()};
   $('fj').onsubmit=e=>{e.preventDefault();join($('code').value.trim())};
   // a family link can carry the code after #, so nobody has to type it
   let link='';try{link=decodeURIComponent(location.hash.slice(1))}catch{}  let pick=null,busy=false,on=false;
@@ -308,7 +311,7 @@ try{
     if(!u){gate();if(!joined&&link){const c=link;link='';join(c)}return}
     $('gate').hidden=$('join').hidden=true;if(on)return;on=joined=true;me=k;
     const mine=()=>{$('me').innerHTML=face(k,36)+`<span>${esc(name(k))}</span>`;$('me').hidden=false};mine();
-    F.onSnapshot(F.doc(fs,'config','profiles'),d=>{if(d.metadata.fromCache&&!d.exists())return;setNames(d.exists()?d.data():null);mine();draw()},()=>{});say('Loading the list…');
+    F.onSnapshot(F.doc(fs,'config','profiles'),d=>{if(d.metadata.fromCache&&!d.exists())return;setNames(d.exists()?d.data():null);mine();draw()},()=>{});say('Loading',true);
     const slow=setTimeout(()=>say("Can't reach the list yet. Check your internet."),10000);
     F.onSnapshot(F.collection(fs,'items'),{includeMetadataChanges:true},s=>{
       if(s.metadata.fromCache&&s.empty&&!items)return;
