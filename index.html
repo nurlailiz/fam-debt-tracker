@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Dino Payment Tracker</title>
+<title>Family Debt Tracker</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="apple-mobile-web-app-title" content="Dino Pay">
+<meta name="apple-mobile-web-app-title" content="Family Debt">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231c4f9c'/%3E%3Cpath d='m6.5 12.5 3.5 3.5 7.5-8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -27,10 +27,13 @@ header .col{display:flex;align-items:center;justify-content:space-between;gap:12
 #me{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:24px;padding:0 14px 0 5px;min-height:44px;flex:none;max-width:56%}
 #me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #msg{padding-block:18px;font-weight:600}
-#gate,#join{padding-block:22px}
+#gate,#join{min-height:calc(100dvh - 61px - env(safe-area-inset-top));padding-block:20px calc(20px + env(safe-area-inset-bottom))}
+#gate:not([hidden]){display:flex;flex-direction:column}
+#join:not([hidden]){display:grid;align-content:center}#join form{width:100%;max-width:360px;margin:auto;padding-bottom:8vh;text-align:center}#join input{text-align:center}
 #gate p{margin:4px 0 14px}
-#people{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
-#people button{display:flex;align-items:center;gap:10px;min-height:60px;padding:0 12px 0 8px;text-align:start;overflow-wrap:anywhere}
+#people{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(120px,1fr);gap:12px}
+#people button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;font-size:18px;border-radius:16px;overflow-wrap:anywhere}
+#people button:last-child:nth-child(odd){grid-column:1/3;width:calc(50% - 6px);justify-self:center}
 #list{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 #list h2{margin:20px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
@@ -74,25 +77,32 @@ input,select{width:100%;min-height:50px;font-size:17px;padding:8px 12px;border:1
 .two :checked+span{background:var(--act);color:var(--on)}.two :focus-visible+span{outline:3px solid #2f7bff}
 .end{display:grid;grid-template-columns:1fr 2fr;gap:8px}
 .err{color:var(--bad);font-weight:600}.err:empty{display:none}
-#pin{width:200px;margin:auto;font-size:32px;letter-spacing:.4em;text-indent:.4em;text-align:center}
-#fk{justify-items:center;text-align:center}
+#dk{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:#000;color:#fff;padding:max(8vh,env(safe-area-inset-top)) 16px 24px}
+#fk{justify-items:center;text-align:center;gap:10px}#fk h2{font-size:clamp(21px,6vw,30px);text-wrap:balance}#fk p{color:#b9bec6}#fk .err{color:#ff9d94;min-height:24px;display:block}
+.pin{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:92px;margin-top:14px}
+.pin i{display:grid;place-items:center;width:clamp(58px,18vw,78px);aspect-ratio:1;border:2px solid #b9bec6;border-radius:2px;transition:transform .12s}
+.pin i.at{border-color:#fff;transform:scale(1.1)}.pin i.at::after{content:"";width:1.5px;height:30px;background:#fff;animation:blink 1.1s steps(1) infinite}
+.pin i.full::after{content:"";width:14px;height:14px;border-radius:50%;background:#fff}
+@keyframes blink{50%{opacity:0}}@media(prefers-reduced-motion:reduce){.pin i{transition:none}.pin i.at::after{animation:none}}
+#pin{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+#fk button{background:none;color:#fff;text-decoration:underline;text-underline-offset:4px}
 .yr{display:flex;align-items:center;justify-content:space-between}.yr b{font-size:20px}
 #months{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #months button{padding:0}#months .in{background:var(--c)}#months [aria-pressed=true]{background:var(--act);color:var(--on)}
 #toast{position:fixed;z-index:5;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));margin:auto;width:fit-content;max-width:calc(100vw - 32px);display:flex;align-items:center;background:var(--ink);color:var(--bg);border-radius:10px;padding:4px 16px;min-height:48px;font-weight:600}
 #toast button{background:none;text-decoration:underline;padding-inline-end:0}
 </style></head><body>
-<header><div class="col"><h1>Dino Payment Tracker</h1><button id="me" hidden aria-label="Switch profile"></button></div></header>
+<header><div class="col"><h1>Family Debt Tracker</h1><button id="me" hidden aria-label="Switch profile"></button></div></header>
 <div class="col" id="msg" role="status">Loading…</div>
 <main class="col" id="join" hidden><form id="fj" autocomplete="off"><h2>Private page</h2><label>Family code<input id="code" type="password" autocomplete="off" autocapitalize="none" required></label><p class="err" role="alert"></p><button class="main">Continue</button></form></main>
-<main class="col" id="gate" hidden><h2>Who are you?</h2><p class="soft">Tap your name, then enter your PIN.</p><div id="people"></div></main>
+<main class="col" id="gate" hidden><h2 style="text-align:center;margin-bottom:16px">Who are you?</h2><div id="people"></div></main>
 <main class="col" id="app" hidden>
   <div id="list"></div>
   <div id="add"><div class="col"><button class="main" id="new">Add payment to track</button></div></div>
 </main>
 
-<dialog id="dk" aria-labelledby="dk-h"><form id="fk" autocomplete="off"><div id="dk-f"></div><h2 id="dk-h"></h2>
-  <label for="pin">4-digit PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><p class="err" role="alert"></p><button type="button" data-x>Cancel</button></form></dialog>
+<dialog id="dk" aria-labelledby="dk-h"><form id="fk" autocomplete="off"><div id="dk-f"></div><p id="dk-n"></p><h2 id="dk-h">Enter your PIN to access this profile.</h2>
+  <div class="pin"><i></i><i></i><i></i><i></i><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="4-digit PIN"></div><p class="err" role="alert"></p><button type="button" data-x>Cancel</button></form></dialog>
 
 <dialog id="ds" aria-labelledby="ds-h"><h2 id="ds-h">Switch profile?</h2><p class="soft" style="margin:6px 0 16px">The next person will need their own PIN.</p><div class="end"><button data-x>Stay</button><button class="main" id="out">Switch profile</button></div><button class="plain" id="names" style="width:100%;margin-top:8px">Change names</button></dialog>
 
@@ -270,7 +280,7 @@ $('me').onclick=()=>$('ds').showModal();
 try{
   const [{initializeApp},A,f]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
   F=f;const app=initializeApp(firebaseConfig),auth=A.initializeAuth(app,{persistence:A.browserSessionPersistence});fs=F.getFirestore(app);
-  const people=()=>{$('people').innerHTML=KEYS.map(k=>`<button data-k="${k}">${face(k)}<span>${esc(name(k))}</span></button>`).join('')};
+  const people=()=>{$('people').innerHTML=KEYS.map(k=>`<button data-k="${k}">${face(k,64)}<span>${esc(name(k))}</span></button>`).join('')};
   let joined=false,joining=false;
   try{const c=JSON.parse(localStorage.getItem('family'));if(c&&typeof c==='object'){joined=true;setNames(c.names||null)}}catch{}
   const gate=()=>{$('join').hidden=joined;$('gate').hidden=!joined;if(joined)people();say('')};
@@ -281,13 +291,14 @@ try{
   $('fj').onsubmit=e=>{e.preventDefault();join($('code').value.trim())};
   // a family link can carry the code after #, so nobody has to type it
   let link='';try{link=decodeURIComponent(location.hash.slice(1))}catch{}  let pick=null,busy=false,on=false;
-  const bad=t=>{err('dk',t);$('pin').value='';$('pin').focus()};
-  $('people').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.k;$('dk-f').innerHTML=face(pick,64);$('dk-h').textContent=name(pick);err('dk','');$('pin').value='';$('dk').showModal();$('pin').focus()};
+  const boxes=()=>{const n=$('pin').value.length;document.querySelectorAll('.pin i').forEach((b,i)=>b.className=i<n?'full':i===n?'at':'')};
+  const bad=t=>{err('dk',t);$('pin').value='';boxes();$('pin').focus()};
+  $('people').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.k;$('dk-f').innerHTML=face(pick,64);$('dk-n').textContent=name(pick);err('dk','');$('pin').value='';boxes();$('dk').showModal();$('pin').focus()};
   const go=async()=>{const p=$('pin').value;if(busy)return;if(!/^[0-9]{4}$/.test(p))return bad('The PIN is 4 numbers.');busy=true;$('pin').disabled=true;let t='';
     try{await A.signInWithEmailAndPassword(auth,mail(pick),'pin'+p);$('dk').close()}
     catch(e){t=/invalid-credential|wrong-password|user-not-found|invalid-login/.test(e.code)?'Wrong PIN. Try again.':e.code==='auth/too-many-requests'?'Too many wrong tries. Wait a few minutes.':'Could not check the PIN. Check your internet.'}
     busy=false;$('pin').disabled=false;if(t)bad(t)};
-  $('pin').oninput=()=>{$('pin').value=$('pin').value.replace(/[^0-9]/g,'');if($('pin').value.length===4)go()};
+  $('pin').oninput=()=>{$('pin').value=$('pin').value.replace(/[^0-9]/g,'');boxes();if($('pin').value.length===4)go()};
   $('fk').onsubmit=e=>{e.preventDefault();go()};
   $('out').onclick=()=>A.signOut(auth);
   A.onAuthStateChanged(auth,u=>{

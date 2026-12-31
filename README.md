@@ -1,4 +1,4 @@
-# Dino Payment Tracker
+# Family Debt Tracker
 
 A phone-friendly page for siblings to track shared payments: monthly ones and one-time ones.
 
