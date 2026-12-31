@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dino Payment Tracker</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c5c46">
+<meta name="apple-mobile-web-app-title" content="Dino Pay">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c5c46'/%3E%3Cpath d='M12 58V38c0-18 8-28 24-28h6c9 0 14 5 14 12s-5 11-12 11h-6v25Z' fill='%23ffc53d'/%3E%3Ccircle cx='42' cy='20' r='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1614);--ink:light-dark(#10201b,#eef6f2);--soft:light-dark(#50625b,#a9bcb4);--line:light-dark(#d9e2de,#2c3a35);--fill:light-dark(#eaf1ee,#1f2b27);--top:#0c5c46;--act:light-dark(#0c5c46,#ffc53d);--on:light-dark(#fff,#10201b);--ok:light-dark(#0a6b45,#6fdca9);--bad:light-dark(#b3261e,#ff9d94)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:21px;line-height:1.1;font-weight:900}h2{font-size:22px;line-height:1.2;font-weight:900}h3{font-size:19px;line-height:1.25;font-weight:900;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit;touch-action:manipulation}
+button{min-height:48px;border:0;border-radius:14px;padding:0 16px;background:var(--fill);font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}
+.main{background:var(--act);color:var(--on)}
+.plain{background:none;text-decoration:underline;text-underline-offset:3px;padding:0 8px}
+:focus-visible{outline:3px solid #2f7bff;outline-offset:2px}
+.soft{color:var(--soft)}.bad{color:var(--bad)}.ok{color:var(--ok)}
+.col{width:100%;max-width:620px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left))}
+svg{display:block;flex:none}
+header{position:sticky;top:0;z-index:2;background:var(--top);color:#fff;padding-top:env(safe-area-inset-top)}
+header .col{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+#me{display:flex;align-items:center;gap:8px;background:#fff;color:#10201b;border-radius:24px;padding:0 14px 0 5px;min-height:44px;max-width:50%}
+#me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msg{padding-block:18px;font-weight:700}
+#gate,#join{padding-block:22px}
+#gate p{margin:4px 0 14px}
+#people{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+#people button{display:flex;align-items:center;gap:10px;min-height:60px;padding:0 12px 0 8px;text-align:start;overflow-wrap:anywhere}
+#list{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+#list h2{margin:20px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.card{--h:color-mix(in srgb,var(--c) 42%,light-dark(#fff,#0f1614));display:grid;grid-template-columns:54px minmax(0,1fr);grid-template-rows:46px 1fr;min-height:138px;padding:5px;border-radius:20px;background:var(--h);text-align:start;font-weight:500}
+.card .tab{display:grid;place-items:center;background:var(--c);border-radius:16px 16px 0 0;position:relative}
+.card .tab::after{content:"";position:absolute;left:100%;bottom:0;width:14px;height:14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--c) 14px)}
+.card .t{align-self:center;padding-inline:10px 6px;font-weight:900;font-size:15px;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:var(--ink)}
+.card .b{grid-column:1/3;background:var(--c);color:#10201b;border-radius:0 16px 16px 16px;padding:9px 10px 8px;display:flex;flex-direction:column;gap:1px}
+.card strong{font-size:16px;line-height:1.2;font-weight:900}
+.card strong.no{color:#96130d}
+.card small{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.pips{display:flex;gap:3px;margin-top:auto;padding-top:7px}.pips i{flex:1;max-width:22px;height:9px;border-radius:3px;background:#10201b30}.pips i.y{background:#10201b}
+.card.grey{--c:light-dark(#d5dad8,#5f6966);--h:light-dark(#eceeed,#29302d)}.card.grey .tab svg{filter:grayscale(1);opacity:.6}.card.grey .t{color:var(--soft)}.card.grey .b{color:light-dark(#3f4a46,#fff)}.card.grey .pips i.y{background:light-dark(#8b9591,#cfd6d3)}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.icons label{position:relative}.icons input{position:absolute;inset:0;height:100%;opacity:0;margin:0}.icons span{display:grid;place-items:center;height:52px;border-radius:14px;background:var(--fill)}.icons :checked+span{outline:3px solid var(--act);outline-offset:-3px}.icons :focus-visible+span{outline-color:#2f7bff}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:700;margin-bottom:4px}
+article header{all:unset;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+article header button{min-height:44px}
+.rows{margin-top:8px}
+.rows button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:2px 12px;width:100%;min-height:62px;padding:8px 0;background:none;border-radius:0;border-top:1px solid var(--line);text-align:start}
+.rows b{display:block;overflow-wrap:anywhere}
+.rows small{display:block;font-size:15px;font-weight:500;color:var(--soft)}
+.rows em{font-style:normal;text-align:end;font-size:15px;max-width:120px}
+.bar{grid-column:2/4;height:7px;border-radius:4px;background:var(--fill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.last{border-top:1px solid var(--line);padding-top:10px;font-size:15px;overflow-wrap:anywhere}
+.none{padding:26px 0;text-align:center}.none svg{margin:0 auto 10px}
+#add{position:fixed;z-index:2;inset:auto 0 0;padding:10px 0 calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+#add button{width:100%;min-height:54px;font-size:18px}
+dialog{width:min(520px,calc(100vw - 20px));max-width:none;margin:calc(10px + env(safe-area-inset-top)) auto auto;max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;border:0;border-radius:22px;padding:20px 16px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+form{display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:700}
+input,select{width:100%;min-height:50px;font-size:17px;padding:8px 12px;border:1.5px solid var(--soft);border-radius:14px;background:var(--bg)}
+.rm{white-space:nowrap;display:flex;align-items:center;border:1.5px solid var(--soft);border-radius:14px;padding-inline-start:12px;gap:6px;font-weight:700}
+.rm input{flex:1;border:0;padding-inline-start:0;outline-offset:-2px}
+.who{display:grid;grid-template-columns:36px minmax(0,1fr) 136px;gap:10px;align-items:center;font-weight:700;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two label{position:relative}.two input{position:absolute;inset:0;height:100%;opacity:0;margin:0}
+.two span{display:grid;place-items:center;min-height:50px;border-radius:14px;background:var(--fill)}
+.two :checked+span{background:var(--top);color:#fff}.two :focus-visible+span{outline:3px solid #2f7bff}
+.end{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.err{color:var(--bad);font-weight:700}.err:empty{display:none}
+#pin{width:200px;margin:auto;font-size:32px;letter-spacing:.4em;text-indent:.4em;text-align:center}
+#fk{justify-items:center;text-align:center}
+.yr{display:flex;align-items:center;justify-content:space-between}.yr b{font-size:20px}
+#months{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#months button{padding:0}#months .in{background:light-dark(#bfe6d3,#1f5a45)}#months [aria-pressed=true]{background:var(--act);color:var(--on)}
+#toast{position:fixed;z-index:5;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));margin:auto;width:fit-content;max-width:calc(100vw - 32px);display:flex;align-items:center;background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 16px;min-height:48px;font-weight:700}
+#toast button{background:none;text-decoration:underline;padding-inline-end:0}
+</style></head><body>
+<header><div class="col"><h1>Dino Payment Tracker</h1><button id="me" hidden aria-label="Switch profile"></button></div></header>
+<div class="col" id="msg" role="status">Loading…</div>
+<main class="col" id="join" hidden><form id="fj" autocomplete="off"><h2>Private page</h2><label>Family code<input id="code" type="password" autocomplete="off" autocapitalize="none" required></label><p class="err" role="alert"></p><button class="main">Continue</button></form></main>
+<main class="col" id="gate" hidden><h2>Who are you?</h2><p class="soft">Tap your name, then enter your PIN.</p><div id="people"></div></main>
+<main class="col" id="app" hidden>
+  <div id="list"></div>
+  <div id="add"><div class="col"><button class="main" id="new">Add payment to track</button></div></div>
+</main>
+
+<dialog id="dk" aria-labelledby="dk-h"><form id="fk" autocomplete="off"><div id="dk-f"></div><h2 id="dk-h"></h2>
+  <label for="pin">4-digit PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><p class="err" role="alert"></p><button type="button" data-x>Cancel</button></form></dialog>
+
+<dialog id="ds" aria-labelledby="ds-h"><h2 id="ds-h">Switch profile?</h2><p class="soft" style="margin:6px 0 16px">The next person will need their own PIN.</p><div class="end"><button data-x>Stay</button><button class="main" id="out">Switch profile</button></div><button class="plain" id="names" style="width:100%;margin-top:8px">Change names</button></dialog>
+
+<dialog id="dn" aria-labelledby="dn-h"><form id="fn" autocomplete="off"><div><h2 id="dn-h">Names</h2><p class="soft">Everyone sees these. Leave one empty to hide that profile.</p></div><div id="nl" style="display:grid;gap:8px"></div><p class="err" role="alert"></p><div class="end"><button type="button" data-x>Cancel</button><button class="main">Save</button></div></form></dialog>
+
+<dialog id="di" aria-labelledby="di-h"><form id="fi" autocomplete="off"><h2 id="di-h"></h2>
+  <div class="two" id="kind" role="group" aria-label="Type"><label><input type="radio" name="type" id="k-once" value="once"><span>One-time</span></label><label><input type="radio" name="type" id="k-monthly" value="monthly"><span>Every month</span></label></div>
+  <label>What is it for?<input id="i-title" maxlength="60" required placeholder="Trip to Melaka"></label>
+  <fieldset><legend>Picture</legend><div class="icons" id="icons"></div></fieldset>
+  <label>Pay to who?<select id="i-tok"></select></label>
+  <label id="l-to">Their name<input id="i-to" maxlength="60"></label>
+  <label id="l-start">Starts from<select id="i-start"></select></label>
+  <label id="l-all"><span>Same amount for everyone</span><span class="rm">RM<input id="i-all" type="number" inputmode="decimal" step="0.01" min="0"></span></label>
+  <div style="display:grid;gap:8px"><p><b id="each"></b> <span class="soft">Leave empty if someone isn't paying.</span></p><div id="shares" style="display:grid;gap:8px"></div></div>
+  <label id="l-end" style="display:flex;align-items:center;gap:10px"><input id="i-end" type="checkbox" style="width:24px;min-height:24px">Finished, no more monthly payments</label>
+  <p class="err" role="alert"></p>
+  <div class="end"><button type="button" data-x>Cancel</button><button class="main">Save</button></div>
+  <button type="button" class="plain bad" id="i-del">Delete this</button></form></dialog>
+
+<dialog id="dt" aria-label="Payment details"><div id="det"></div><button data-x style="width:100%;margin-top:14px">Close</button></dialog>
+
+<dialog id="dp" aria-labelledby="dp-h"><form id="fp" autocomplete="off"><div><h2 id="dp-h"></h2><p id="p-info" class="soft"></p></div>
+  <label><span id="p-lab"></span><span class="rm">RM<input id="p-amt" type="number" inputmode="decimal" step="0.01" min="0" required></span></label>
+  <button type="button" id="p-full"></button><p class="err" role="alert"></p>
+  <div class="end"><button type="button" data-x>Cancel</button><button class="main">Save</button></div>
+  <button type="button" class="plain" id="p-fix"></button></form></dialog>
+
+<dialog id="dm" aria-labelledby="dm-h"><form id="fm"><div><h2 id="dm-h"></h2><p class="soft">Tap the last month that has been paid.</p></div>
+  <div class="yr"><button type="button" id="y-" aria-label="Previous year">‹</button><b id="yr"></b><button type="button" id="y+" aria-label="Next year">›</button></div>
+  <div id="months"></div><p id="m-info" role="status"></p><p class="err" role="alert"></p>
+  <div class="end"><button type="button" data-x>Cancel</button><button class="main">Save</button></div>
+  <button type="button" class="plain" id="m-none">Not paid any month yet</button></form></dialog>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+
+<script type="module">
+// The names are not in this file: they are kept in Firebase and shown only after the family code.
+// person1 signs in as person1@family.example, and so on.
+const PEOPLE = ['person1','person2','person3','person4','person5'];
+// Firebase settings. They identify the project and are not a password.
+const firebaseConfig = {
+  apiKey: "AIzaSyC-vpinQls-LskZyLa6a1Rj_2qgQwHyAmw",
+  authDomain: "family-payment-tracker-23295.firebaseapp.com",
+  projectId: "family-payment-tracker-23295",
+  appId: "1:775786970468:web:15dbd39a324911a64e8e71"
+};
+// A PIN is saved in Firebase as a password: the word pin, then the 4 numbers.
+// The family code is the password of family@family.example, which can read only the names.
+const V='https://www.gstatic.com/firebasejs/11.6.0/',$=i=>document.getElementById(i),mail=k=>k+'@family.example';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const COLS=['#e5484d','#ffb224','#3b82f6','#f472b6','#14a38b','#f97316','#8b5cf6','#38bdf8'];
+const TINT={person1:1,person2:2,person3:4,person4:5,person5:0};
+let NAMES=null,KEYS=PEOPLE;
+const name=k=>NAMES?.[k]||(PEOPLE.includes(k)?'Person '+k.slice(6):'Someone');
+// a blank name hides that profile; with no names saved yet, show all of them
+function setNames(n){NAMES=n;KEYS=n?PEOPLE.filter(k=>n[k]):PEOPLE;try{localStorage.setItem('family',JSON.stringify({names:n}))}catch{}}
+const dino=(k,s=40)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#d8ebe3"/><path d="M15 22 7 27l7 5-8 5 8 5-6 6 8 4Z" fill="#10201b"/><path d="M13 59V36c0-17 8-25 23-25h5c10 0 16 5 16 12s-5 11-13 11h-7v29q-13 3-24-4Z" fill="${COLS[TINT[k]??4]}"/><path d="M37 63V44q-10 2-11 19 6 1 11 0Z" fill="#fff" opacity=".45"/><circle cx="41" cy="20" r="3.2" fill="#10201b"/><path d="M45 28q6 0 9-3" fill="none" stroke="#10201b" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const rm=c=>'RM '+(c/100).toLocaleString('en-MY',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+const cents=v=>Math.round(Number(v)*100)||0;
+// months are counted as year*12+month so they are easy to compare
+const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),mon=n=>MON[n%12]+' '+Math.floor(n/12),now=()=>{const d=new Date;return d.getFullYear()*12+d.getMonth()};
+const when=t=>{const d=new Date(t),n=new Date,y=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1),h=d.toLocaleTimeString('en-MY',{hour:'numeric',minute:'2-digit'});
+  return (d.toDateString()===n.toDateString()?'today':d.toDateString()===y.toDateString()?'yesterday':d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear())+', '+h};
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+let F,fs,me=null,items=null,view=null,cur=null,picked=false,undoFn=null,tt=0;
+
+// small pictures: [card colour, drawing, words that suggest it]
+const ICONS={
+ cash:['#ffd28a','<rect x="3" y="11" width="34" height="21" rx="5" fill="#b4592a"/><path d="M7 11 28 4l3 7Z" fill="#3fa66b"/><rect x="24" y="17" width="14" height="9" rx="4" fill="#7d3714"/><circle cx="29" cy="21.5" r="2" fill="#ffd28a"/>',/(?!)/],
+ trip:['#a8dcff','<circle cx="29" cy="11" r="6" fill="#ffb224"/><path d="M4 34q16-12 32 0Z" fill="#e6b566"/><path d="M17 31q5-9 1-18l4-1q4 10-1 19Z" fill="#8a4f2a"/><path d="M20 13Q10 4 4 14q8-3 15 0-9 1-9 9 5-7 10-8 7 0 9 7 2-9-9-9Z" fill="#14845c"/>',/trip|travel|cuti|holiday|hotel|flight|melaka|langkawi|jalan/i],
+ home:['#f5b8ef','<path d="M7 18h26v17H7Z" fill="#fff"/><path d="M3 20 20 5l17 15-3 2L20 10 6 22Z" fill="#7a3fb0"/><rect x="16" y="24" width="8" height="11" fill="#7a3fb0"/>',/rent|house|home|rumah|sewa/i],
+ car:['#ffb3a6','<path d="M5 21 10 11h20l5 10v10H5Z" fill="#d6382f"/><path d="M10 20 13 14h14l3 6Z" fill="#fff"/><circle cx="12" cy="31" r="4.5" fill="#10201b"/><circle cx="28" cy="31" r="4.5" fill="#10201b"/>',/car|kereta|petrol|toll|parking|motor/i],
+ food:['#ffe27a','<path d="M4 20h32q-1 14-16 14T4 20Z" fill="#c4472b"/><path d="M8 20q4-10 12-10t12 10Z" fill="#fff"/><path d="M15 7q-2-2 0-4M24 7q-2-2 0-4" stroke="#7a4a10" stroke-width="2" fill="none" stroke-linecap="round"/>',/food|makan|dinner|lunch|groc|kenduri|cake|kek/i],
+ bill:['#8df0c6','<path d="M8 4h24v32l-4-3-4 3-4-3-4 3-4-3-4 3Z" fill="#fff"/><path d="M13 12h14M13 18h14M13 24h8" stroke="#0c5c46" stroke-width="2.5" stroke-linecap="round"/>',/bill?\b|electric|water|tnb|api|air|internet|wifi|unifi|netflix|phone|astro/i],
+ gift:['#ffc1d6','<rect x="6" y="17" width="28" height="18" rx="2" fill="#d32f6b"/><rect x="4" y="12" width="32" height="8" rx="2" fill="#ee5a92"/><path d="M17 12h6v23h-6Z" fill="#fff"/><path d="M20 12Q8 9 12 4q5-2 8 8 3-10 8-8 4 5-8 8Z" fill="#fff"/>',/gift|hadiah|birthday|raya|wedding|kahwin/i],
+ care:['#c9c4ff','<path d="M20 35Q3 24 4 14q3-9 12-6l4 4 4-4q9-3 12 6 1 10-16 21Z" fill="#e5484d"/><path d="M20 14v12M14 20h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',/medical|hospital|clinic|ubat|mak|abah|ayah|insur|takaful/i]};
+const pic=(i,s=36)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">${(ICONS[i]||ICONS.cash)[1]}</svg>`;
+const to=it=>it.toK?name(it.toK):it.to;
+const who=it=>KEYS.filter(k=>it.shares?.[k]>0&&k!==it.toK);
+const paidUp=(it,k)=>it.type==='monthly'?!due(it,k):(it.paid?.[k]||0)>=it.shares[k];
+const due=(it,k)=>Math.max(0,now()-(it.till?.[k]??it.start-1));
+const done=it=>it.type==='monthly'?!!it.ended:who(it).length>0&&who(it).every(k=>(it.paid?.[k]||0)>=it.shares[k]);
+function draw(){
+  if(!items)return;
+  const f=document.activeElement?.id;
+  const all=Object.entries(items).sort((a,b)=>done(a[1])-done(b[1])||(b[1].created||0)-(a[1].created||0));
+  $('list').innerHTML=[['monthly','Every month'],['once','One-time']].map(([t,h])=>{const L=all.filter(([,i])=>i.type===t);return L.length?`<h2>${h}</h2><div class="grid">${L.map(([id,it])=>tile(id,it)).join('')}</div>`:''}).join('')||`<div class="none">${dino(me,72)}<p><b>Nothing to track yet</b></p><p class="soft">Add a monthly payment, or something like a trip to Melaka.</p></div>`;
+  if(view){if(items[view])$('det').innerHTML=card(view,items[view]);else{view=null;$('dt').close()}}
+  if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true});
+}
+// overview card: shows only my own status, and none when I am the one being paid
+function tile(id,it){
+  const mine=who(it).includes(me),g=done(it),m=it.type==='monthly',t=it.till?.[me],ps=who(it),n=ps.filter(k=>paidUp(it,k)).length;
+  let st='';if(g)st=`<strong>${m?'Finished':'All paid'}</strong>`;
+  else if(mine)st=paidUp(it,me)?'<strong>Paid</strong>':`<strong class="no">${!m&&it.paid?.[me]?'Not fully paid':'Not paid yet'}</strong>`;
+  const more=mine&&m&&!g&&t!=null?`<small>Till ${mon(t)}</small>`:mine&&!m&&!g&&!paidUp(it,me)&&it.paid?.[me]?`<small>${rm(it.shares[me]-it.paid[me])} left</small>`:'';
+  return `<button class="card${g?' grey':''}" id="c-${esc(id)}" data-open="${esc(id)}" style="${g?'':'--c:'+(ICONS[it.icon]||ICONS.cash)[0]}"><span class="tab">${pic(it.icon)}</span><span class="t">${esc(it.title)}</span><span class="b">${st}${more}<small>${it.toK===me?'Pay to you':'Pay to '+esc(to(it))}</small><span class="pips" role="img" aria-label="${n} of ${ps.length} paid">${ps.map((_,i)=>`<i class="${i<n?'y':''}"></i>`).join('')}</span></span></button>`;
+}
+function card(id,it){
+  const m=it.type==='monthly',e=esc(id);
+  return `<article><header><div><h3>${esc(it.title)}</h3><p class="soft">Pay to ${esc(to(it))}${m?`, from ${mon(it.start)}`:''}</p></div><button id="e-${e}" data-edit="${e}" aria-label="Edit ${esc(it.title)}">Edit</button></header>
+  <div class="rows">${who(it).map(k=>{const s=it.shares[k];let a,b,bar='';
+    if(m){const d=due(it,k),t=it.till?.[k];a=(t!=null?`Paid till ${mon(t)}`:'Not paid yet')+`<br>${rm(s)} a month`;b=d&&!it.ended?`<em class="bad">${d} month${d>1?'s':''} to pay</em>`:'<em class="ok">Up to date</em>'}
+    else{const p=it.paid?.[k]||0;a=`Paid ${rm(p)} of ${rm(s)}`;b=p>=s?'<em class="ok">Fully paid</em>':p?`<em>${rm(s-p)} left</em>`:'<em class="bad">Not paid</em>';bar=`<span class="bar"><i style="width:${Math.min(100,p/s*100)}%"></i></span>`}
+    return `<button id="r-${e}-${k}" data-id="${e}" data-k="${k}">${dino(k)}<span><b>${esc(name(k))}</b><small>${a}</small></span>${b}${bar}</button>`}).join('')}</div>
+  <p class="last soft">Last update by <b>${esc(name(it.by))}</b>, ${esc(when(it.at))}<br>${it.who?esc(name(it.who))+': ':''}${esc(it.act)}</p></article>`;
+}
+
+const ref=id=>F.doc(fs,'items',id),stamp=(act,k)=>({by:me,at:Date.now(),act,who:k||null});
+function toast(t,fn){clearTimeout(tt);$('toast').firstChild.textContent=t;undoFn=fn;$('undo').hidden=!fn;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,fn?9000:5000)}
+const why=e=>e?.code==='permission-denied'?'Not saved. The Firebase rules do not allow this profile.':e?.code==='not-found'?'Someone deleted this item.':'Not saved. Check your internet and try again.';
+// When offline, Firebase keeps the change and sends it later, so never ask people to save twice.
+const send=p=>Promise.race([p,new Promise(r=>setTimeout(()=>r('late'),8000))]).then(r=>{if(r==='late'){toast('No internet. Keep this page open and it will save.');p.catch(e=>toast(why(e)));return true}});
+async function save(d,fn,ok){const b=d.querySelector('.main'),er=d.querySelector('.err');if(b.disabled)return;b.disabled=true;er.textContent='';
+  try{const late=await send(fn());d.close();if(!late)toast(ok||'Saved')}catch(e){er.textContent=why(e)}finally{b.disabled=false}}
+const err=(d,t)=>$(d).querySelector('.err').textContent=t;
+
+// add or edit an item
+function kind(){const m=$('k-monthly').checked;$('l-start').hidden=!m;$('l-end').hidden=!m||!cur.id;$('each').textContent=m?'Each person pays per month.':'Each person pays in total.'}
+function payee(){const v=$('i-tok').value;$('l-to').hidden=v!=='*';for(const k of KEYS)$('w-'+k).hidden=k===v}
+function openItem(id){const it=items[id];cur={id};$('di-h').textContent=it?'Edit':'Add payment to track';$('kind').hidden=!!it;
+  $((it?it.type==='monthly':false)?'k-monthly':'k-once').checked=true;
+  $('i-title').value=it?.title||'';$('i-to').value=it?.toK?'':it?.to||'';
+  $('i-tok').innerHTML='<option value="" disabled>Choose</option>'+KEYS.map(k=>`<option value="${k}">${esc(name(k))}</option>`).join('')+'<option value="*">Someone else</option>';$('i-tok').value=it?(it.toK||'*'):'';picked=!!it;$('ic-'+(ICONS[it?.icon]?it.icon:'cash')).checked=true;$('i-all').value='';$('i-end').checked=!!it?.ended;
+  const n=now(),lo=Math.min(n-36,it?.start??n);$('i-start').innerHTML=Array.from({length:n+13-lo},(_,i)=>`<option value="${lo+i}">${mon(lo+i)}</option>`).join('');$('i-start').value=it?.start??n;
+  $('shares').innerHTML=KEYS.map(k=>`<label class="who" id="w-${k}">${dino(k,36)}<span>${esc(name(k))}</span><span class="rm">RM<input id="s-${k}" type="number" inputmode="decimal" step="0.01" min="0" value="${it?.shares?.[k]?it.shares[k]/100:''}"></span></label>`).join('');
+  $('i-del').hidden=!it;err('di','');kind();payee();$('di').showModal();$('di').scrollTop=0}
+$('i-all').oninput=()=>{for(const k of KEYS)$('s-'+k).value=$('i-all').value};
+$('i-tok').onchange=payee;
+$('icons').innerHTML=Object.keys(ICONS).map(i=>`<label><input type="radio" name="icon" id="ic-${i}" value="${i}" aria-label="${i}"><span>${pic(i)}</span></label>`).join('');
+$('icons').onchange=()=>{picked=true};
+$('i-title').oninput=()=>{if(!picked){const v=$('i-title').value;$('ic-'+(Object.keys(ICONS).find(i=>ICONS[i][2].test(v))||'cash')).checked=true}};
+$('k-once').onchange=$('k-monthly').onchange=kind;
+$('fi').onsubmit=e=>{e.preventDefault();const title=$('i-title').value.trim(),tk=$('i-tok').value,toK=tk==='*'||!tk?null:tk,to=toK?name(toK):$('i-to').value.trim(),icon=document.querySelector('[name=icon]:checked').value,m=$('k-monthly').checked,shares={};
+  for(const k of KEYS){const c=cents($('s-'+k).value);if(c>0&&k!==toK)shares[k]=c}
+  if(!title||!to)return err('di','Fill in what it is for and who to pay.');if(!Object.keys(shares).length)return err('di','Enter an amount for at least one person.');
+  const old=items[cur.id],v={title,to,toK,icon,shares,...(m?{start:+$('i-start').value,ended:$('i-end').checked}:{})};
+  if(old)save($('di'),()=>F.updateDoc(ref(cur.id),{...v,...stamp('Edited the details')}));
+  else{cur.nid??=F.doc(F.collection(fs,'items')).id;save($('di'),()=>F.setDoc(ref(cur.nid),{type:m?'monthly':'once',created:Date.now(),paid:{},till:{},...v,...stamp('Added this')}),'Added')}};
+$('i-del').onclick=async()=>{const id=cur.id,o={...items[id]};try{view=null;$('dt').close();await send(F.deleteDoc(ref(id)));$('di').close();toast('Deleted '+o.title,()=>F.setDoc(ref(id),o))}catch(e){err('di',why(e))}};
+
+// one-time: record an amount
+function openPay(id,k,fix){const it=items[id],p=it.paid?.[k]||0,left=Math.max(0,it.shares[k]-p);cur={id,k,fix};
+  $('dp-h').textContent=name(k)+', '+it.title;$('p-info').textContent=`Paid ${rm(p)} of ${rm(it.shares[k])}`+(left?`, ${rm(left)} left`:', fully paid');
+  $('p-lab').textContent=fix?'Correct total paid so far':'How much was paid now?';$('p-amt').value=fix?p/100:'';
+  $('p-full').hidden=fix||!left;$('p-full').textContent='Fully paid now ('+rm(left)+')';$('p-fix').textContent=fix?'Add a new payment instead':'Made a mistake? Correct the total';$('p-fix').hidden=!left&&fix;
+  err('dp','');if(!$('dp').open)$('dp').showModal()}
+$('p-fix').onclick=()=>openPay(cur.id,cur.k,!cur.fix);
+$('p-full').onclick=()=>{const it=items[cur.id];$('p-amt').value=(it.shares[cur.k]-(it.paid?.[cur.k]||0))/100};
+$('fp').onsubmit=e=>{e.preventDefault();const {id,k,fix}=cur,it=items[id],c=cents($('p-amt').value);if(!it)return err('dp','Someone deleted this item.');
+  const p=it.paid?.[k]||0,left=it.shares[k]-p;if(!fix&&c<=0)return err('dp','Enter the amount paid.');
+  if(fix?c>it.shares[k]:c>left)return err('dp',fix?`The full amount is only ${rm(it.shares[k])}.`:`Only ${rm(Math.max(0,left))} is left to pay.`);
+  save($('dp'),()=>F.updateDoc(ref(id),{['paid.'+k]:fix?c:F.increment(c),...stamp(fix?`total corrected to ${rm(c)}`:`paid ${rm(c)}`+(c===left?', now fully paid':''),k)}))};
+
+// monthly: choose the last month paid
+function openMonth(id,k){const it=items[id];cur={id,k,sel:it.till?.[k]??null};cur.y=Math.floor((cur.sel??Math.max(it.start,now()))/12);$('dm-h').textContent=name(k)+', '+it.title;err('dm','');months();$('dm').showModal()}
+function months(){const it=items[cur.id];if(!it)return;$('yr').textContent=cur.y;$('m-none').hidden=cur.sel==null;
+  $('months').innerHTML=MON.map((m,i)=>{const n=cur.y*12+i;return `<button type="button" id="m-${n}" data-n="${n}" ${n<it.start?'disabled':''} class="${cur.sel!=null&&n>=it.start&&n<cur.sel?'in':''}" aria-pressed="${n===cur.sel}">${m}</button>`}).join('');
+  $('m-info').innerHTML=cur.sel==null?'Not paid yet':`Paid till <b>${mon(cur.sel)}</b>`}
+$('months').onclick=e=>{const b=e.target.closest('button');if(b){cur.sel=+b.dataset.n;months();$('m-'+cur.sel).focus()}};
+$('y-').onclick=()=>{cur.y--;months()};$('y+').onclick=()=>{cur.y++;months()};$('m-none').onclick=()=>{cur.sel=null;months()};
+$('fm').onsubmit=e=>{e.preventDefault();const {id,k,sel}=cur;save($('dm'),()=>F.updateDoc(ref(id),{['till.'+k]:sel,...stamp(sel==null?'set to not paid yet':'paid till '+mon(sel),k)}))};
+
+$('new').onclick=()=>openItem();
+$('names').onclick=()=>{$('ds').close();$('nl').innerHTML=PEOPLE.map(k=>`<label class="who" style="grid-template-columns:36px minmax(0,1fr)">${dino(k,36)}<input id="n-${k}" maxlength="24" aria-label="Person ${k.slice(6)}" placeholder="Person ${k.slice(6)}" value="${esc(NAMES?.[k]||'')}"></label>`).join('');err('dn','');$('dn').showModal()};
+$('fn').onsubmit=e=>{e.preventDefault();const n={};for(const k of PEOPLE)n[k]=$('n-'+k).value.trim();if(!n[me])return err('dn','Your own name is needed.');
+  if(PEOPLE.some(k=>!n[k]&&Object.values(items||{}).some(i=>i.toK===k||i.shares?.[k])))return err('dn','Someone you left empty is still in a payment. Remove them there first.');
+  save($('dn'),()=>F.setDoc(F.doc(fs,'config','profiles'),n))};
+$('list').onclick=e=>{const b=e.target.closest('[data-open]');if(!b)return;view=b.dataset.open;$('det').innerHTML=card(view,items[view]);$('dt').showModal();$('dt').scrollTop=0};
+$('dt').onclose=()=>{view=null};
+$('det').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {edit,id,k}=b.dataset;if(edit)openItem(edit);else items[id].type==='monthly'?openMonth(id,k):openPay(id,k,(items[id].paid?.[k]||0)>=items[id].shares[k])};
+$('undo').onclick=()=>{$('toast').hidden=true;undoFn?.().catch(e=>toast(why(e)))};
+for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>b.closest('dialog').close();
+$('me').onclick=()=>$('ds').showModal();
+
+try{
+  const [{initializeApp},A,f]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
+  F=f;const app=initializeApp(firebaseConfig),auth=A.initializeAuth(app,{persistence:A.browserSessionPersistence});fs=F.getFirestore(app);
+  const people=()=>{$('people').innerHTML=KEYS.map(k=>`<button data-k="${k}">${dino(k)}<span>${esc(name(k))}</span></button>`).join('')};
+  let joined=false,joining=false;
+  try{const c=JSON.parse(localStorage.getItem('family'));if(c&&typeof c==='object'){joined=true;setNames(c.names||null)}}catch{}
+  const gate=()=>{$('join').hidden=joined;$('gate').hidden=!joined;if(joined)people();say('')};
+  const join=async code=>{const b=$('fj').querySelector('.main');if(joining)return;joining=b.disabled=true;err('fj','');
+    try{await A.signInWithEmailAndPassword(auth,mail('family'),code);const d=await F.getDoc(F.doc(fs,'config','profiles'));setNames(d.exists()?d.data():null);joined=true}
+    catch(e){err('fj',/invalid-credential|wrong-password|user-not-found|invalid-login/.test(e.code)?'That code is not right.':e.code==='auth/too-many-requests'?'Too many wrong tries. Wait a few minutes.':e.code==='permission-denied'?'The new Firebase rules are not published yet.':'Could not check the code. Check your internet.')}
+    await A.signOut(auth).catch(()=>{});joining=b.disabled=false;$('code').value='';gate()};
+  $('fj').onsubmit=e=>{e.preventDefault();join($('code').value.trim())};
+  // a family link can carry the code after #, so nobody has to type it
+  let link='';try{link=decodeURIComponent(location.hash.slice(1))}catch{}  let pick=null,busy=false,on=false;
+  const bad=t=>{err('dk',t);$('pin').value='';$('pin').focus()};
+  $('people').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=b.dataset.k;$('dk-f').innerHTML=dino(pick,64);$('dk-h').textContent=name(pick);err('dk','');$('pin').value='';$('dk').showModal();$('pin').focus()};
+  const go=async()=>{const p=$('pin').value;if(busy)return;if(!/^[0-9]{4}$/.test(p))return bad('The PIN is 4 numbers.');busy=true;$('pin').disabled=true;let t='';
+    try{await A.signInWithEmailAndPassword(auth,mail(pick),'pin'+p);$('dk').close()}
+    catch(e){t=/invalid-credential|wrong-password|user-not-found|invalid-login/.test(e.code)?'Wrong PIN. Try again.':e.code==='auth/too-many-requests'?'Too many wrong tries. Wait a few minutes.':'Could not check the PIN. Check your internet.'}
+    busy=false;$('pin').disabled=false;if(t)bad(t)};
+  $('pin').oninput=()=>{$('pin').value=$('pin').value.replace(/[^0-9]/g,'');if($('pin').value.length===4)go()};
+  $('fk').onsubmit=e=>{e.preventDefault();go()};
+  $('out').onclick=()=>A.signOut(auth);
+  A.onAuthStateChanged(auth,u=>{
+    if(joining)return;
+    if(on&&!u)return location.reload();
+    const k=u&&KEYS.find(x=>mail(x)===u.email);if(u&&!k)return A.signOut(auth);
+    if(!u){gate();if(!joined&&link){const c=link;link='';join(c)}return}
+    $('gate').hidden=$('join').hidden=true;if(on)return;on=joined=true;me=k;
+    const mine=()=>{$('me').innerHTML=dino(k,36)+`<span>${esc(name(k))}</span>`;$('me').hidden=false};mine();
+    F.onSnapshot(F.doc(fs,'config','profiles'),d=>{if(d.metadata.fromCache&&!d.exists())return;setNames(d.exists()?d.data():null);mine();draw()},()=>{});say('Loading the list…');
+    const slow=setTimeout(()=>say("Can't reach the list yet. Check your internet."),10000);
+    F.onSnapshot(F.collection(fs,'items'),{includeMetadataChanges:true},s=>{
+      if(s.metadata.fromCache&&s.empty&&!items)return;
+      items=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
+      if(!s.metadata.fromCache){clearTimeout(slow);say('')}
+      $('app').hidden=false;draw();
+    },e=>{clearTimeout(slow);say(e.code==='permission-denied'?'The Firebase rules do not allow this profile yet.':'Lost the connection. Reload the page.')});
+  });
+}catch(e){say('Could not load the page. Check your internet and reload.')}
+</script></body></html>

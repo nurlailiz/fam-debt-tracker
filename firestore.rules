@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function email() {
+      return request.auth != null ? request.auth.token.email : '';
+    }
+    function isPerson() {
+      return email() in [
+        'person1@family.example',
+        'person2@family.example',
+        'person3@family.example',
+        'person4@family.example',
+        'person5@family.example'
+      ];
+    }
+    // The payments: only the profiles, after their PIN.
+    match /items/{id} {
+      allow read, write: if isPerson();
+    }
+    // The names: the family code can read them, nothing more.
+    match /config/profiles {
+      allow get: if isPerson() || email() == 'family@family.example';
+      allow write: if isPerson();
+    }
+  }
+}
